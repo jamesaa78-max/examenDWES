@@ -1,0 +1,14 @@
+# etiqueta | puntos | filtro -Dtest de surefire (o MANUAL) | ficheros de test a copiar (relativos a src/test/java/)
+# Examen: buscador de disponibilidad. Pesos de reparto-ra-ce.md (práctica = 7; 6,5 automáticos + 0,5 a mano).
+# Cada DAO puntúa por método: A1 = memoria (0,5), A2 = jdbc (1,25), A3 = jpa (1,25). El C se prueba en modo memoria.
+A-memoria-ocupados | 0.25 | DisponibilidadDaoMemoriaTest#losOcupados*+unApartamento*+unaReservaNueva*+losDosMetodos* | es/dwes/apartamentos/dao/DisponibilidadContratoTest.java es/dwes/apartamentos/dao/DisponibilidadDaoMemoriaTest.java
+A-memoria-noches | 0.25 | DisponibilidadDaoMemoriaTest#lasNoches*+sinReservas*+losDosMetodos* | es/dwes/apartamentos/dao/DisponibilidadContratoTest.java es/dwes/apartamentos/dao/DisponibilidadDaoMemoriaTest.java
+A-jdbc-ocupados | 0.75 | DisponibilidadDaoJdbcTest#losOcupados*+unApartamento*+unaReservaNueva*+losDosMetodos* | es/dwes/apartamentos/dao/DisponibilidadContratoTest.java es/dwes/apartamentos/dao/DisponibilidadDaoJdbcTest.java
+A-jdbc-noches | 0.5 | DisponibilidadDaoJdbcTest#lasNoches*+sinReservas*+losDosMetodos* | es/dwes/apartamentos/dao/DisponibilidadContratoTest.java es/dwes/apartamentos/dao/DisponibilidadDaoJdbcTest.java
+A-jpa-ocupados | 0.75 | DisponibilidadDaoJpaTest#losOcupados*+unApartamento*+unaReservaNueva*+losDosMetodos* | es/dwes/apartamentos/dao/DisponibilidadContratoTest.java es/dwes/apartamentos/dao/DisponibilidadDaoJpaTest.java
+A-jpa-noches | 0.5 | DisponibilidadDaoJpaTest#lasNoches*+sinReservas*+losDosMetodos* | es/dwes/apartamentos/dao/DisponibilidadContratoTest.java es/dwes/apartamentos/dao/DisponibilidadDaoJpaTest.java
+B1-disponibles | 0.5 | DisponibilidadServiceTest#disponibles* | es/dwes/apartamentos/servicio/DisponibilidadServiceTest.java
+B2-mas-barato  | 0.5 | DisponibilidadServiceTest#elMasBarato* | es/dwes/apartamentos/servicio/DisponibilidadServiceTest.java
+B3-test-javadoc | 0.5 | MANUAL | un test propio de disponibles con nombre descriptivo + Javadoc en disponibles y reservarElMasBarato
+C1-buscar   | 1.0  | DisponibilidadWebTest#elFormulario*+buscar* | es/dwes/apartamentos/web/DisponibilidadWebTest.java
+C2-reservar | 1.5  | DisponibilidadWebTest#reservar* | es/dwes/apartamentos/web/DisponibilidadWebTest.java

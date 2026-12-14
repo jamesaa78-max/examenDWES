@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+  <persistence-unit name="apartamentos" transaction-type="RESOURCE_LOCAL">
+    <class>es.dwes.apartamentos.modelo.Apartamento</class>
+    <class>es.dwes.apartamentos.modelo.Reserva</class>
+    <class>es.dwes.apartamentos.modelo.Trabajador</class>
+    <class>es.dwes.apartamentos.modelo.Servicio</class>
+    <properties>
+      <!-- Dentro de Tomcat hay que nombrar el driver. La URL la pone DaoFactory. -->
+      <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+      <property name="jakarta.persistence.jdbc.user" value="sa"/>
+      <property name="jakarta.persistence.jdbc.password" value=""/>
+      <!-- Crea o completa las tablas sin borrar los datos (solo para practicar). -->
+      <property name="hibernate.hbm2ddl.auto" value="update"/>
+    </properties>
+  </persistence-unit>
+</persistence>

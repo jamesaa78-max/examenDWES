@@ -1,0 +1,33 @@
+<%-- Cabecera común (menú y avisos): ya hecha. Antes de incluirla, cada página fija «titulo» y «seccion». --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><c:out value="${titulo}"/> · GiveMeYourMoney SL</title>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/estilos.css">
+</head>
+<body>
+<nav class="menu" aria-label="Principal">
+  <div class="marca"><t:icono nombre="house"/> GiveMeYourMoney</div>
+  <a href="${pageContext.request.contextPath}/estadisticas" ${seccion eq 'estadisticas' ? 'aria-current="page"' : ''}><t:icono nombre="chart-column"/> Estadísticas</a>
+  <a href="${pageContext.request.contextPath}/apartamentos" ${seccion eq 'apartamentos' ? 'aria-current="page"' : ''}><t:icono nombre="building-2"/> Apartamentos</a>
+  <a href="${pageContext.request.contextPath}/reservas" ${seccion eq 'reservas' ? 'aria-current="page"' : ''}><t:icono nombre="calendar-days"/> Reservas</a>
+  <a href="${pageContext.request.contextPath}/trabajadores" ${seccion eq 'trabajadores' ? 'aria-current="page"' : ''}><t:icono nombre="users"/> Trabajadores</a>
+  <a href="${pageContext.request.contextPath}/servicios/todos" ${seccion eq 'servicios' ? 'aria-current="page"' : ''}><t:icono nombre="wrench"/> Servicios</a>
+  <small>Gestión de apartamentos rurales de Asturias</small>
+</nav>
+<main>
+<c:if test="${not empty param.ok}">
+  <div class="aviso aviso-ok" role="status"><t:icono nombre="circle-check"/>
+    <c:choose>
+      <c:when test="${param.ok eq 'guardado'}">Cambios guardados.</c:when>
+      <c:when test="${param.ok eq 'borrado'}">Borrado correctamente.</c:when>
+      <c:when test="${param.ok eq 'cerrado'}">Apartamento cerrado: sus reservas confirmadas se han cancelado.</c:when>
+      <c:when test="${param.ok eq 'cancelada'}">Reserva cancelada.</c:when>
+      <c:otherwise>Hecho.</c:otherwise>
+    </c:choose>
+  </div>
+</c:if>

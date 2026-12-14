@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.1">
+  <!-- Configuración de la aplicación: cómo se accede a los datos (jpa, jdbc o memoria) y dónde está la base de datos. -->
+  <context-param>
+    <param-name>dao.modo</param-name>
+    <param-value>jpa</param-value>
+  </context-param>
+  <context-param>
+    <param-name>jdbc.url</param-name>
+    <param-value>jdbc:h2:file:./datos/apartamentos</param-value>
+  </context-param>
+  <!-- Las páginas y sus fragmentos (.jspf) están escritos en UTF-8: sin esto, Tomcat los lee como ISO-8859-1 y salen «Ã­». -->
+  <jsp-config>
+    <jsp-property-group>
+      <url-pattern>*.jsp</url-pattern>
+      <url-pattern>*.jspf</url-pattern>
+      <page-encoding>UTF-8</page-encoding>
+    </jsp-property-group>
+  </jsp-config>
+  <welcome-file-list>
+    <welcome-file>index.jsp</welcome-file>
+  </welcome-file-list>
+</web-app>

@@ -1,0 +1,12 @@
+<%-- Los errores del formulario (mapa campo - mensaje): ya hecho. --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:if test="${not empty errores}">
+  <div class="aviso aviso-error" role="alert"><t:icono nombre="triangle-alert"/>
+    <ul>
+      <c:forEach var="error" items="${errores}">
+        <li class="error"><c:out value="${error.value}"/></li>
+      </c:forEach>
+    </ul>
+  </div>
+</c:if>

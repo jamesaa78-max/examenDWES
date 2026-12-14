@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>es.dwes</groupId>
+  <artifactId>apartamentos</artifactId>
+  <version>1.0.0</version>
+  <!-- war: el paquete que se despliega en un contenedor de servlets (no es un .jar). -->
+  <packaging>war</packaging>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!-- La API de Servlet. "provided": al ejecutar la pone Tomcat, no va dentro del war. -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- Hibernate (JPA) y la base de datos H2, como en la UT4. -->
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>7.4.16.Final</version>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>2.3.232</version>
+    </dependency>
+
+    <!-- JSTL: las etiquetas <c:forEach>, <c:choose>, <c:out>. Tomcat no las trae: van dentro del war. -->
+    <dependency>
+      <groupId>jakarta.servlet.jsp.jstl</groupId>
+      <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+      <version>3.0.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.web</groupId>
+      <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+      <version>3.0.1</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.11.0</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Un Tomcat pequeño que arrancan los tests: no tienes que levantar nada para probar. -->
+    <dependency>
+      <groupId>org.apache.tomcat.embed</groupId>
+      <artifactId>tomcat-embed-core</artifactId>
+      <version>11.0.26</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- El compilador de JSP, para el Tomcat de los tests (el de Cargo ya lo lleva). -->
+    <dependency>
+      <groupId>org.apache.tomcat.embed</groupId>
+      <artifactId>tomcat-embed-jasper</artifactId>
+      <version>11.0.26</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Nombre del war y, por tanto, de la ruta: http://localhost:8080/apartamentos/ -->
+    <finalName>apartamentos</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+        <configuration>
+          <systemPropertyVariables>
+            <java.util.logging.config.file>${project.basedir}/src/test/resources/logging.properties</java.util.logging.config.file>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+      </plugin>
+      <!-- Cargo descarga y arranca Tomcat 11 con tu aplicación: ./mvnw package cargo:run -->
+      <plugin>
+        <groupId>org.codehaus.cargo</groupId>
+        <artifactId>cargo-maven3-plugin</artifactId>
+        <version>1.10.29</version>
+        <configuration>
+          <container>
+            <containerId>tomcat11x</containerId>
+            <type>embedded</type>
+          </container>
+        </configuration>
+      </plugin>
+      <!-- Los tests del simulacro, si siguen en el proyecto, no se compilan ni se ejecutan en el examen. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <testExcludes>
+            <testExclude>**/ReservaCancelar*Test.java</testExclude>
+            <testExclude>**/CancelarReservaWeb*Test.java</testExclude>
+          </testExcludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <!--
+    Perfiles para probar tu trabajo apartado a apartado. Los tests de los apartados que aún no has hecho no
+    compilan (llaman a métodos que todavía no existen) y, si no se excluyen, impiden probar nada.
+      ./mvnw clean test -Pa    la base + el apartado A
+      ./mvnw clean test -Pb    la base + A + B
+      ./mvnw clean test        todo (cuando hayas terminado)
+    Antes de cada apartado se cargan sus datos desde la página /examen de la aplicación:
+      ./mvnw package cargo:run -Pweb    y luego    http://localhost:8080/apartamentos/examen
+  -->
+  <profiles>
+    <profile>
+      <id>a</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <testExcludes>
+              <testExclude>**/DisponibilidadServiceTest.java</testExclude>
+              <testExclude>**/DisponibilidadWeb*Test.java</testExclude>
+              <testExclude>**/ReservaCancelar*Test.java</testExclude>
+              <testExclude>**/CancelarReservaWeb*Test.java</testExclude>
+              </testExcludes>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>b</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <testExcludes>
+              <testExclude>**/DisponibilidadWeb*Test.java</testExclude>
+              <testExclude>**/ReservaCancelar*Test.java</testExclude>
+              <testExclude>**/CancelarReservaWeb*Test.java</testExclude>
+              </testExcludes>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <!-- Arranca la aplicación sin pasar antes los tests: ./mvnw package cargo:run -Pweb -->
+    <profile>
+      <id>web</id>
+      <properties>
+        <maven.test.skip>true</maven.test.skip>
+      </properties>
+    </profile>
+    <!-- Plan B para cargar los datos de un apartado sin arrancar la aplicación (ver CargarDatos.java). Solo compila y
+         ejecuta el cargador, así que funciona aunque los tests del examen aún no compilen. -->
+    <profile>
+      <id>datos</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <testExcludes>
+              <testExclude>**/*Test.java</testExclude>
+              </testExcludes>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <includes>
+                <include>**/CargarDatos.java</include>
+              </includes>
+              <properties>
+                <configurationParameters>junit.jupiter.extensions.autodetection.enabled=false</configurationParameters>
+              </properties>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

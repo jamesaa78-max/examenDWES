@@ -1,0 +1,4 @@
+# Secretos y salidas de compilación: no se suben a Git
+.env
+target/
+datos/
