@@ -196,3 +196,8 @@ Los datos van cifrados: se cargan con estas órdenes, no se abren.
 ## Entrega
 
 Un commit por apartado y `git push`. Comprueba en GitHub que ves tus últimos commits. La carpeta `datos/` no se sube.
+
+# examenDWES
+Examen practico de James Álvarez Álvarez  del 14/12/2026
+Ordenador -> PC-18
+Curso: D.A.W Diurno 26/27
