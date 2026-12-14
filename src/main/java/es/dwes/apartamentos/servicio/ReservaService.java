@@ -8,6 +8,7 @@ import es.dwes.apartamentos.modelo.Reserva;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -111,14 +112,75 @@ public class ReservaService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    /**
+     * Busca los apartamentos libres para una estancia y con plazas suficientes.
+     *
+     * <p>Comprueba primero las fechas, las noches y los huéspedes; después descarta los apartamentos que tienen
+     * alguna reserva confirmada que se pisa con [entrada, salida). Devuelve el resultado del más barato al más caro
+     * y, a igual precio, por nombre, con las noches pedidas, el total y las noches que ya tiene vendidas cada uno.
+     *
+     * @param entrada primer día de la estancia
+     * @param salida día de salida (no cuenta como noche)
+     * @param huespedes número de huéspedes que hay que alojar
+     * @return los apartamentos disponibles, ordenados por precio y nombre; lista vacía si no queda ninguno
+     * @throws ReglaDeNegocioException si la salida no es posterior a la entrada, si las noches no van de 1 a 30
+     *         o si hay menos de 1 huésped
+     */
     public List<DisponibleDto> disponibles(LocalDate entrada, LocalDate salida, int huespedes) {
-        // TODO examen: escribe aquí este método (lee el enunciado) y borra la línea de abajo.
-        throw new UnsupportedOperationException();
+        if (!salida.isAfter(entrada)) {
+            throw new ReglaDeNegocioException("La salida debe ser posterior a la entrada.");
+        }
+        long noches = ChronoUnit.DAYS.between(entrada, salida);
+        if (noches < MIN_NOCHES || noches > MAX_NOCHES) {
+            throw new ReglaDeNegocioException("Se reserva de " + MIN_NOCHES + " a " + MAX_NOCHES + " noches.");
+        }
+        if (huespedes < 1) {
+            throw new ReglaDeNegocioException("Tiene que haber al menos 1 huésped.");
+        }
+
+        List<Apartamento> libres = new ArrayList<>();
+        for (Apartamento apartamento : apartamentos.todos()) {
+            if (apartamento.getPlazas() >= huespedes
+                    && reservas.confirmadasQueSolapan(apartamento.getId(), entrada, salida).isEmpty()) {
+                libres.add(apartamento);
+            }
+        }
+        libres.sort(Comparator.comparing(Apartamento::getPrecioNoche).thenComparing(Apartamento::getNombre));
+
+        List<DisponibleDto> resultado = new ArrayList<>();
+        for (Apartamento apartamento : libres) {
+            resultado.add(new DisponibleDto(
+                    apartamento.getId(),
+                    apartamento.getNombre(),
+                    apartamento.getCiudad(),
+                    apartamento.getPlazas(),
+                    apartamento.getPrecioNoche(),
+                    noches,
+                    apartamento.getPrecioNoche().multiply(BigDecimal.valueOf(noches)),
+                    reservas.nochesConfirmadas(apartamento.getId())));
+        }
+        return resultado;
     }
 
+    /**
+     * Reserva el apartamento más barato que esté libre para una estancia y tenga plazas suficientes.
+     *
+     * <p>Usa {@link #disponibles} para elegir el primero y lo reserva con {@link #reservar}.
+     *
+     * @param entrada primer día de la estancia
+     * @param salida día de salida (no cuenta como noche)
+     * @param huespedes número de huéspedes que hay que alojar
+     * @return la reserva creada, con su apartamento, fechas, huéspedes, noches, estado e importe
+     * @throws ReglaDeNegocioException si la salida no es posterior a la entrada, si las noches no van de 1 a 30,
+     *         si hay menos de 1 huésped o si no queda ningún apartamento libre para esas fechas y huéspedes
+     */
     public ReservaDto reservarElMasBarato(LocalDate entrada, LocalDate salida, int huespedes) {
-        // TODO examen: escribe aquí este método (lee el enunciado) y borra la línea de abajo.
-        throw new UnsupportedOperationException();
+        List<DisponibleDto> libres = disponibles(entrada, salida, huespedes);
+        if (libres.isEmpty()) {
+            throw new ReglaDeNegocioException(
+                    "No queda ningún apartamento libre para esas fechas y esos huéspedes.");
+        }
+        return reservar(libres.get(0).apartamentoId(), entrada, salida, huespedes);
     }
 
     /** Las reglas comunes de reservar y actualizar; {@code idPropio} es la reserva que se edita (null si es nueva). */
